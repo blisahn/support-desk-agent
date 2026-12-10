@@ -1,6 +1,7 @@
 import argparse
 import sys
 
+import openai
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from pydantic import ValidationError
 
@@ -24,6 +25,10 @@ def create_agent():
 def print_answer(graph, question: str, verbose: bool) -> None:
     try:
         answer, used = ask(graph, question)
+    except openai.AuthenticationError:
+        # the error text contains part of the key, don't print it
+        print("Error: OpenAI rejected the API key. Check OPENAI_API_KEY in .env.")
+        return
     except ValidationError as e:
         print(f"Rejected answer, it did not match the tool results:\n{e}")
         return
